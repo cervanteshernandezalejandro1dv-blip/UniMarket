@@ -1,0 +1,10 @@
+{% with u=request.resolver_match.url_name %}
+<nav class="subnav subnav-rol" aria-label="Panel del vendedor">
+    <span class="subnav-rol-tag">Área vendedor</span>
+    <a class="{% if u == 'panel_vendedor' %}activo{% endif %}" href="{% url 'panel_vendedor' %}">Resumen</a>
+    <a class="{% if u == 'publicar' %}activo{% endif %}" href="{% url 'publicar' %}">Publicar</a>
+    <a class="{% if u == 'mis_publicaciones' %}activo{% endif %}" href="{% url 'mis_publicaciones' %}">Mis publicaciones</a>
+    <a class="{% if u == 'ganancias' %}activo{% endif %}" href="{% url 'ganancias' %}">Ganancias</a>
+    <a class="{% if u == 'actualizar_horario' %}activo{% endif %}" href="{% url 'actualizar_horario' %}">Horario</a>
+</nav>
+{% endwith %}

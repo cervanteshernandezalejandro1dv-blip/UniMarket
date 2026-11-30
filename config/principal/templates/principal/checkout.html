@@ -1,0 +1,175 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Pago | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'carrito' %}">Carrito</a> / Pago</p>
+            <h1>Confirmar pedido</h1>
+            <p class="subtitulo">Pago de práctica: valida los datos, pero no se cobra dinero real.</p>
+        </div>
+    </div>
+
+    <div class="layout-2">
+        <form class="panel formulario" method="post" action="{% url 'checkout' %}" id="form-pago">
+            {% csrf_token %}
+
+            <h3>Datos del comprador</h3>
+            <label>Nombre</label>
+            <input type="text" value="{{ user.get_full_name|default:user.username }}" readonly>
+            <label>Correo</label>
+            <input type="email" value="{{ user.email }}" readonly>
+
+            <label for="punto_entrega">Punto de entrega</label>
+            <select id="punto_entrega" name="punto_entrega" required>
+                {% for valor, etiqueta in puntos %}
+                    <option value="{{ valor }}">{{ etiqueta }}</option>
+                {% endfor %}
+            </select>
+
+            <h3 style="margin-top:18px;">Método de pago</h3>
+
+            <label class="pago-opcion activa">
+                <input type="radio" name="metodo_pago" value="TARJETA" checked required>
+                Tarjeta de débito o crédito
+            </label>
+            <div class="pago-campos" id="campos-tarjeta">
+                <label>Número de tarjeta</label>
+                <input type="text" name="card_number" id="card_number" inputmode="numeric" placeholder="4242 4242 4242 4242" autocomplete="cc-number">
+                <div class="pago-fila">
+                    <div>
+                        <label>Vencimiento</label>
+                        <input type="text" name="card_exp" id="card_exp" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp">
+                    </div>
+                    <div>
+                        <label>CVV</label>
+                        <input type="text" name="card_cvv" id="card_cvv" placeholder="123" maxlength="4" inputmode="numeric" autocomplete="cc-csc">
+                    </div>
+                </div>
+                <p class="ayuda">Prueba con 4242 4242 4242 4242.</p>
+            </div>
+
+            <label class="pago-opcion">
+                <input type="radio" name="metodo_pago" value="PAYPAL" required>
+                PayPal
+            </label>
+            <div class="pago-campos" id="campos-paypal" hidden>
+                <label>Correo de PayPal</label>
+                <input type="email" name="paypal_email" id="paypal_email" placeholder="tucorreo@paypal.com">
+                <p class="ayuda">Se simula la conexión con PayPal; no se abre una ventana real.</p>
+            </div>
+
+            <label class="pago-opcion">
+                <input type="radio" name="metodo_pago" value="EFECTIVO" required>
+                Efectivo al recibir
+            </label>
+
+            <p class="mensaje error" id="error-pago" hidden></p>
+
+            <button class="boton-principal ancho" type="submit" style="margin-top:16px;">
+                Validar y confirmar pedido
+            </button>
+        </form>
+
+        <aside class="resumen">
+            <h3>Resumen</h3>
+            {% for detalle in detalles %}
+                <div class="fila-resumen">
+                    <span>{{ detalle.publicacion.titulo }} × {{ detalle.cantidad }}</span>
+                    <span>${{ detalle.subtotal }}</span>
+                </div>
+            {% endfor %}
+            <p class="nota-precio">Precio final, ya incluye la aportación a UniMarket.</p>
+            <div class="divisor"></div>
+            <div class="fila-resumen">
+                <strong>Total</strong>
+                <strong>${{ total }}</strong>
+            </div>
+            <div class="panel" style="margin-top:16px;background:var(--verde-suave);box-shadow:none;">
+                <strong>Entrega en campus</strong>
+                <p class="ayuda">Cada vendedor recibe su pedido por separado para prepararlo.</p>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script>
+    const camposTarjeta = document.getElementById("campos-tarjeta");
+    const camposPaypal = document.getElementById("campos-paypal");
+    const radiosPago = document.querySelectorAll('input[name="metodo_pago"]');
+    const inputTarjeta = document.getElementById("card_number");
+    const inputExp = document.getElementById("card_exp");
+    const inputCvv = document.getElementById("card_cvv");
+    const inputPaypal = document.getElementById("paypal_email");
+    const errorPago = document.getElementById("error-pago");
+    const formPago = document.getElementById("form-pago");
+
+    function metodoActual() {
+        return document.querySelector('input[name="metodo_pago"]:checked').value;
+    }
+
+    function actualizarPago() {
+        const metodo = metodoActual();
+        camposTarjeta.hidden = metodo !== "TARJETA";
+        camposPaypal.hidden = metodo !== "PAYPAL";
+
+        [inputTarjeta, inputExp, inputCvv].forEach((input) => {
+            input.required = metodo === "TARJETA";
+        });
+        inputPaypal.required = metodo === "PAYPAL";
+    }
+
+    radiosPago.forEach((radio) => radio.addEventListener("change", actualizarPago));
+    actualizarPago();
+
+    function luhn(numero) {
+        let suma = 0;
+        let doble = false;
+        for (let i = numero.length - 1; i >= 0; i--) {
+            let digito = Number(numero[i]);
+            if (doble) {
+                digito *= 2;
+                if (digito > 9) digito -= 9;
+            }
+            suma += digito;
+            doble = !doble;
+        }
+        return numero.length >= 13 && suma % 10 === 0;
+    }
+
+    formPago.addEventListener("submit", (evento) => {
+        errorPago.hidden = true;
+        const metodo = metodoActual();
+
+        if (metodo === "TARJETA") {
+            const numero = inputTarjeta.value.replace(/\D/g, "");
+            if (!luhn(numero)) {
+                evento.preventDefault();
+                errorPago.textContent = "El número de tarjeta no es válido.";
+                errorPago.hidden = false;
+                return;
+            }
+            if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(inputExp.value)) {
+                evento.preventDefault();
+                errorPago.textContent = "Usa una fecha MM/AA válida.";
+                errorPago.hidden = false;
+                return;
+            }
+            if (!/^\d{3,4}$/.test(inputCvv.value)) {
+                evento.preventDefault();
+                errorPago.textContent = "El CVV debe tener 3 o 4 dígitos.";
+                errorPago.hidden = false;
+                return;
+            }
+        }
+
+        if (metodo === "PAYPAL" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inputPaypal.value)) {
+            evento.preventDefault();
+            errorPago.textContent = "Escribe un correo válido de PayPal.";
+            errorPago.hidden = false;
+        }
+    });
+</script>
+{% endblock %}

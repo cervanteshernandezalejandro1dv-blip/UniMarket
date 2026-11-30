@@ -1,0 +1,53 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Mis ganancias | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'panel_vendedor' %}">Panel vendedor</a> / Ganancias</p>
+            <h1>Mis ganancias y cobros</h1>
+            <p class="subtitulo">Lo que has recibido, lo que está por cobrar y tu aportación a UniMarket.</p>
+        </div>
+    </div>
+
+    {% include "principal/_nav_vendedor.html" %}
+
+    <div class="stats" style="grid-template-columns:repeat(3,1fr);">
+        <article class="stat"><span class="ayuda">He recibido</span><strong>${{ recibido|floatformat:2 }}</strong></article>
+        <article class="stat"><span class="ayuda">Por cobrar</span><strong>${{ por_cobrar|floatformat:2 }}</strong></article>
+        <article class="stat"><span class="ayuda">Aportado a UniMarket</span><strong>${{ aportado|floatformat:2 }}</strong></article>
+    </div>
+
+    <section class="seccion">
+        <h2>Historial de pagos</h2>
+        <div class="tabla-wrap">
+            <table>
+                <thead>
+                    <tr><th>Fecha</th><th>Pedido</th><th>Producto</th><th>Tú recibes</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                    {% for detalle in detalles %}
+                        <tr>
+                            <td>{{ detalle.pedido.fecha|date:"d/m/Y" }}</td>
+                            <td><a href="{% url 'seguimiento' detalle.pedido.pk %}">{{ detalle.pedido.folio }}</a></td>
+                            <td>{{ detalle.titulo }}</td>
+                            <td>${{ detalle.monto_vendedor }}</td>
+                            <td>
+                                {% if detalle.pedido.estado == "ENTREGADO" and detalle.pedido.estado_pago == "PAGADO" %}
+                                    <span class="chip ok">Pagado</span>
+                                {% else %}
+                                    <span class="chip warn">Pendiente</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5">Todavía no tienes movimientos.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Categorías | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Categorías</p>
+            <h1>Categorías del campus</h1>
+            <p class="subtitulo">Encuentra rápido lo que se vende entre estudiantes.</p>
+        </div>
+    </div>
+
+    <div class="categorias categorias-grandes">
+        {% for categoria in categorias %}
+            <a class="categoria" href="{% url 'productos' %}?categoria={{ categoria.pk }}">
+                <span>{{ categoria.icono }}</span>
+                <strong>{{ categoria.nombre }}</strong>
+                <p>{{ categoria.descripcion }}</p>
+                <small>{{ categoria.total }} publicación{{ categoria.total|pluralize:"es" }}</small>
+            </a>
+        {% empty %}
+            <div class="panel vacio">
+                <h3>Sin categorías</h3>
+                <p>Agrega categorías desde el panel de administración.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

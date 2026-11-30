@@ -1,0 +1,35 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Promoción de la semana | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Promoción</p>
+            <h1>Semana de Ingeniería en Sistemas</h1>
+            <p class="subtitulo">Del 6 al 12 de octubre · contenido simulado gestionado por administración.</p>
+        </div>
+        <a class="boton-suave" href="{% url 'productos' %}">Ver catálogo</a>
+    </div>
+
+    <div class="promo">
+        <div>
+            <p class="etiqueta">Carrera de la semana</p>
+            <h2>Tutorías, café de receso y material de laboratorio</h2>
+            <p>Publicaciones relacionadas por el administrador. El precio mostrado ya es el final para el comprador.</p>
+        </div>
+        <div class="promo-visual">💻</div>
+    </div>
+
+    <section class="seccion">
+        <h2>Relacionados con esta promo</h2>
+        <div class="rejilla">
+            <article class="tarjeta"><div class="tarjeta-media servicio">🎓</div><div class="tarjeta-cuerpo"><span class="chip promo">-20%</span><h3>Tutoría de estructuras</h3><span class="precio">$160</span><a class="boton-suave" href="{% url 'detalle' %}">Ver detalle</a></div></article>
+            <article class="tarjeta"><div class="tarjeta-media producto">🧮</div><div class="tarjeta-cuerpo"><span class="chip promo">-10%</span><h3>Calculadora científica</h3><span class="precio">$165</span><a class="boton-suave" href="{% url 'detalle' %}">Ver detalle</a></div></article>
+            <article class="tarjeta"><div class="tarjeta-media comida">☕</div><div class="tarjeta-cuerpo"><span class="chip promo">2x1</span><h3>Café de receso</h3><span class="precio">$25</span><a class="boton-suave" href="{% url 'detalle' %}">Ver detalle</a></div></article>
+            <article class="tarjeta"><div class="tarjeta-media producto">📎</div><div class="tarjeta-cuerpo"><span class="chip promo">-15%</span><h3>Apuntes de Cálculo II</h3><span class="precio">$132</span><a class="boton-suave" href="{% url 'detalle' %}">Ver detalle</a></div></article>
+        </div>
+    </section>
+</div>
+{% endblock %}

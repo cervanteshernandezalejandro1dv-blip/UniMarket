@@ -1,0 +1,46 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Mis publicaciones | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'panel_vendedor' %}">Panel vendedor</a> / Publicaciones</p>
+            <h1>Mis publicaciones</h1>
+            <p class="subtitulo">Activa, pausa o revisa lo que estás vendiendo.</p>
+        </div>
+        <a class="boton-principal" href="{% url 'publicar' %}">Publicar</a>
+    </div>
+
+    {% include "principal/_nav_vendedor.html" %}
+
+    {% for p in publicaciones %}
+        <article class="item-linea">
+            <div class="item-foto {{ p.tipo|lower }}">{{ p.emoji }}</div>
+            <div>
+                <strong><a href="{% url 'detalle' p.pk %}">{{ p.titulo }}</a></strong>
+                <div class="ayuda">
+                    {{ p.categoria.nombre }} · {{ p.etiqueta_stock }}
+                    · ${{ p.precio_final }} al comprador
+                </div>
+            </div>
+            <span class="chip {% if p.activa %}ok{% else %}danger{% endif %}">
+                {% if p.activa %}Activa{% else %}Pausada{% endif %}
+            </span>
+            <form method="post" action="{% url 'toggle_publicacion' p.pk %}">
+                {% csrf_token %}
+                <button class="boton-suave" type="submit">
+                    {% if p.activa %}Pausar{% else %}Activar{% endif %}
+                </button>
+            </form>
+        </article>
+    {% empty %}
+        <div class="panel vacio">
+            <h3>No has publicado nada</h3>
+            <p>Publica tu primer producto, comida o servicio.</p>
+            <a class="boton-principal" href="{% url 'publicar' %}">Publicar ahora</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

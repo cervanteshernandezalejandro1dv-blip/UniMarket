@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <style>
+      .title { font-family: "Segoe UI", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #0F172A; }
+      .lane-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #FFFFFF; }
+      .box-text { font-family: "Segoe UI", Arial, sans-serif; font-size: 17px; fill: #1E3A8A; }
+      .end-text { font-family: "Segoe UI", Arial, sans-serif; font-size: 16px; fill: #065F46; }
+      .rej-text { font-family: "Segoe UI", Arial, sans-serif; font-size: 16px; fill: #991B1B; }
+      .dec-text { font-family: "Segoe UI", Arial, sans-serif; font-size: 17px; font-weight: 600; fill: #78350F; }
+      .edge-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #334155; }
+      .legend { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; fill: #334155; }
+      .nota { font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; fill: #64748B; font-style: italic; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="900" fill="#FFFFFF"/>
+  <text x="40" y="50" class="title">Figura 2. Proceso mejorado (TO-BE): compra mediante UniMarket</text>
+
+  <!-- Carril Comprador -->
+  <rect x="30" y="90" width="140" height="210" fill="#1F2937"/>
+  <text x="100" y="195" text-anchor="middle" class="lane-label">Comprador</text>
+  <rect x="190" y="90" width="1580" height="210" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Carril Plataforma -->
+  <rect x="30" y="320" width="140" height="210" fill="#1F2937"/>
+  <text x="100" y="410" text-anchor="middle" class="lane-label">Plataforma</text>
+  <text x="100" y="435" text-anchor="middle" class="lane-label">UniMarket</text>
+  <rect x="190" y="320" width="1580" height="210" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Carril Vendedor -->
+  <rect x="30" y="550" width="140" height="210" fill="#1F2937"/>
+  <text x="100" y="655" text-anchor="middle" class="lane-label">Vendedor</text>
+  <rect x="190" y="550" width="1580" height="210" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Precondicion -->
+  <text x="205" y="738" class="nota">Precondición: vendedor ya registrado y verificado</text>
+
+  <!-- 1. Vendedor publica (INICIO del proceso) -->
+  <rect x="200" y="620" width="180" height="70" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>
+  <text x="290" y="647" text-anchor="middle" class="end-text">Publica con precio</text>
+  <text x="290" y="667" text-anchor="middle" class="end-text">final y aportación</text>
+
+  <!-- 2. Comprador busca -->
+  <rect x="410" y="160" width="180" height="70" rx="10" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+  <text x="500" y="187" text-anchor="middle" class="box-text">Busca y compara</text>
+  <text x="500" y="207" text-anchor="middle" class="box-text">en el catálogo</text>
+
+  <!-- 3. Carrito y checkout -->
+  <rect x="620" y="160" width="180" height="70" rx="10" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+  <text x="710" y="187" text-anchor="middle" class="box-text">Carrito y checkout</text>
+  <text x="710" y="207" text-anchor="middle" class="box-text">(pago simulado)</text>
+
+  <!-- 4. Decision pago -->
+  <polygon points="920,377 1010,425 920,473 830,425" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="920" y="417" text-anchor="middle" class="dec-text">¿Pago</text>
+  <text x="920" y="437" text-anchor="middle" class="dec-text">confirmado?</text>
+  <text x="660" y="515" class="nota">Pago simulado (sin cobro real)</text>
+
+  <!-- 5. Seguimiento y chat -->
+  <rect x="1040" y="390" width="180" height="70" rx="10" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+  <text x="1130" y="417" text-anchor="middle" class="box-text">Seguimiento</text>
+  <text x="1130" y="437" text-anchor="middle" class="box-text">y chat</text>
+
+  <!-- 6. Vendedor entrega -->
+  <rect x="1250" y="620" width="180" height="70" rx="10" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+  <text x="1340" y="647" text-anchor="middle" class="box-text">Prepara y entrega</text>
+  <text x="1340" y="667" text-anchor="middle" class="box-text">el producto</text>
+
+  <!-- 7. Fin -->
+  <rect x="1460" y="160" width="180" height="70" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>
+  <text x="1550" y="187" text-anchor="middle" class="end-text">Recibe, califica</text>
+  <text x="1550" y="207" text-anchor="middle" class="end-text">y fin del proceso</text>
+
+  <!-- 4b. Pago no confirmado -->
+  <rect x="830" y="620" width="180" height="70" rx="10" fill="#FEE2E2" stroke="#EF4444" stroke-width="2"/>
+  <text x="920" y="647" text-anchor="middle" class="rej-text">Pago no</text>
+  <text x="920" y="667" text-anchor="middle" class="rej-text">confirmado (fin)</text>
+
+  <!-- Flechas -->
+  <line x1="290" y1="620" x2="500" y2="232" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="590" y1="195" x2="618" y2="195" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="710" y1="230" x2="920" y2="375" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1010" y1="425" x2="1038" y2="425" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="1024" y="410" text-anchor="middle" class="edge-label">Sí</text>
+  <line x1="920" y1="473" x2="920" y2="618" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="932" y="555" class="edge-label">No</text>
+  <line x1="1130" y1="460" x2="1340" y2="618" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1430" y1="620" x2="1550" y2="232" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Leyenda -->
+  <rect x="190" y="800" width="160" height="34" rx="6" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>
+  <text x="360" y="823" class="legend">Inicio / Fin</text>
+  <rect x="480" y="800" width="160" height="34" rx="6" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+  <text x="650" y="823" class="legend">Actividad</text>
+  <rect x="770" y="800" width="160" height="34" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="940" y="823" class="legend">Decisión</text>
+  <rect x="1060" y="800" width="160" height="34" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-width="2"/>
+  <text x="1230" y="823" class="legend">Rechazo</text>
+</svg>

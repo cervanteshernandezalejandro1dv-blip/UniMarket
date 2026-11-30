@@ -1,0 +1,48 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Mensajes | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'admin_panel:dashboard' %}">Administración</a> / Mensajes</p>
+            <h1>Mensajes de contacto</h1>
+            <p class="subtitulo">Mensajes enviados desde el formulario de contacto.</p>
+        </div>
+        {% if no_leidos %}
+            <span class="chip warn">{{ no_leidos }} nuevos</span>
+        {% endif %}
+    </div>
+
+    {% include "principal/admin_panel/_nav.html" %}
+
+    {% for mensaje in mensajes %}
+        <article class="panel" style="margin-bottom:14px;">
+            <div class="pedido-cabeza">
+                <div>
+                    <span class="chip">{{ mensaje.asunto }}</span>
+                    <h3 style="margin:8px 0 2px;">{{ mensaje.nombre }}</h3>
+                    <p class="ayuda">
+                        {{ mensaje.correo }} · {{ mensaje.fecha|date:"d/m/Y H:i" }}
+                    </p>
+                </div>
+                {% if mensaje.leido %}
+                    <span class="chip ok">Leído</span>
+                {% else %}
+                    <span class="chip warn">Nuevo</span>
+                {% endif %}
+            </div>
+            <p style="white-space:pre-line;">{{ mensaje.mensaje }}</p>
+            <a class="boton-suave" href="mailto:{{ mensaje.correo }}?subject=Respuesta UniMarket: {{ mensaje.asunto }}">
+                Responder por correo
+            </a>
+        </article>
+    {% empty %}
+        <div class="panel vacio">
+            <h3>Sin mensajes</h3>
+            <p>Los mensajes del formulario de contacto aparecerán aquí.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

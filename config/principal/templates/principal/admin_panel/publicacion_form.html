@@ -1,0 +1,38 @@
+{% extends "principal/base.html" %}
+
+{% block title %}{{ titulo }} | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'admin_panel:dashboard' %}">Administración</a> / <a href="{% url 'admin_panel:publicaciones_lista' %}">Publicaciones</a> / {{ titulo }}</p>
+            <h1>{{ titulo }}</h1>
+            <p class="subtitulo">El precio al comprador se calcula con la comisión de UniMarket.</p>
+        </div>
+        <a class="boton-suave" href="{% url 'admin_panel:publicaciones_lista' %}">Volver a la lista</a>
+    </div>
+
+    {% include "principal/admin_panel/_nav.html" %}
+
+    <form class="panel formulario" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% for field in formulario %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="ayuda">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<p class="mensaje error">{{ field.errors }}</p>{% endif %}
+        {% endfor %}
+
+        {% if formulario.non_field_errors %}
+            <p class="mensaje error">{{ formulario.non_field_errors }}</p>
+        {% endif %}
+
+        <div class="tarjeta-acciones" style="margin-top:16px;">
+            <button class="boton-principal" type="submit">Guardar publicación</button>
+            <a class="boton-suave" href="{% url 'admin_panel:publicaciones_lista' %}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

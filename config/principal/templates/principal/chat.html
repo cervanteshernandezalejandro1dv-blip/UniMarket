@@ -1,0 +1,81 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Chat | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Chat</p>
+            <h1>Mensajes</h1>
+            <p class="subtitulo">Acuerda con el vendedor el lugar y la hora de entrega.</p>
+        </div>
+    </div>
+
+    <div class="chat-layout">
+        <aside class="panel chat-lista">
+            <h3>Conversaciones</h3>
+
+            {% for persona in conversaciones %}
+                <a class="chat-contacto {% if otro_usuario and persona.id == otro_usuario.id %}activo{% endif %}"
+                   href="{% url 'chat' persona.username %}">
+                    <span class="avatar">{{ persona.username|first|upper }}</span>
+                    <span>
+                        <strong>{{ persona.get_full_name|default:persona.username }}</strong>
+                        <small class="ayuda">{{ persona.perfil.get_rol_display }}</small>
+                    </span>
+                </a>
+            {% empty %}
+                <p class="ayuda">Todavía no tienes conversaciones. Abre una publicación y usa “Chatear con el vendedor”.</p>
+            {% endfor %}
+        </aside>
+
+        <section class="panel chat-ventana">
+            {% if otro_usuario %}
+                <div class="chat-top">
+                    <div>
+                        <strong>{{ otro_usuario.get_full_name|default:otro_usuario.username }}</strong>
+                        <div class="ayuda">
+                            {{ otro_usuario.perfil.carrera|default:"Estudiante del ITP" }}
+                            {% if otro_usuario.perfil.verificado %} · Verificado{% endif %}
+                        </div>
+                    </div>
+                    <a class="boton-suave" href="{% url 'perfil_vendedor' otro_usuario.pk %}">Ver perfil</a>
+                </div>
+
+                {% if publicacion %}
+                    <div class="chat-contexto">
+                        Sobre: <a href="{% url 'detalle' publicacion.pk %}">{{ publicacion.titulo }}</a>
+                    </div>
+                {% endif %}
+
+                <div class="chat-mensajes">
+                    {% for mensaje in mensajes %}
+                        <div class="burbuja {% if mensaje.emisor_id == user.id %}propia{% endif %}">
+                            {{ mensaje.texto|linebreaksbr }}
+                            <small>{{ mensaje.fecha|date:"d/m H:i" }}</small>
+                        </div>
+                    {% empty %}
+                        <p class="ayuda">Escribe el primer mensaje para coordinar la entrega.</p>
+                    {% endfor %}
+                </div>
+
+                <form class="chat-input" method="post" action="{% url 'enviar_mensaje' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="receptor" value="{{ otro_usuario.username }}">
+                    {% if publicacion %}
+                        <input type="hidden" name="publicacion" value="{{ publicacion.pk }}">
+                    {% endif %}
+                    <input type="text" name="texto" placeholder="Escribe un mensaje…" required autocomplete="off">
+                    <button class="boton-principal" type="submit">Enviar</button>
+                </form>
+            {% else %}
+                <div class="vacio">
+                    <h3>Selecciona una conversación</h3>
+                    <p>También puedes iniciar una desde el detalle de cualquier publicación.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

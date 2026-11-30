@@ -1,0 +1,85 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Publicar | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'panel_vendedor' %}">Panel vendedor</a> / Publicar</p>
+            <h1>Publicar producto, comida o servicio</h1>
+            <p class="subtitulo">Define cuánto quieres recibir; UniMarket suma su aportación al precio final.</p>
+        </div>
+    </div>
+
+    {% include "principal/_nav_vendedor.html" %}
+
+    <div class="layout-2">
+        <form class="panel formulario" method="post" action="{% url 'publicar' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label>Título</label>
+            <input type="text" name="titulo" required placeholder="Ej. Calculadora científica">
+
+            <label>Tipo</label>
+            <select name="tipo">
+                <option value="PRODUCTO">Producto</option>
+                <option value="COMIDA">Comida</option>
+                <option value="SERVICIO">Servicio</option>
+            </select>
+
+            <label>Categoría</label>
+            <select name="categoria" required>
+                {% for categoria in categorias %}
+                    <option value="{{ categoria.pk }}">{{ categoria.nombre }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Condición</label>
+            <select name="condicion">
+                <option value="NO_APLICA">No aplica</option>
+                <option value="NUEVO">Nuevo</option>
+                <option value="USADO">Usado</option>
+            </select>
+
+            <label>Descripción</label>
+            <textarea name="descripcion" rows="4" placeholder="Describe el estado, qué incluye y dónde entregas."></textarea>
+
+            <div class="precio-final">
+                <strong>Precio y aportación a UniMarket</strong>
+                <label>¿Cuánto quieres recibir?</label>
+                <input type="number" name="precio" min="1" step="0.01" required placeholder="150">
+
+                <label>Aportación para UniMarket (%)</label>
+                <input type="number" name="comision" min="0" max="50" step="0.01" value="10">
+
+                <p class="ayuda">El comprador verá el precio con la aportación incluida.</p>
+            </div>
+
+            <label>Stock (vacío = sin límite para servicios)</label>
+            <input type="number" name="stock" min="0" step="1" placeholder="Ej. 5">
+
+            <label>Punto de entrega</label>
+            <select name="punto_entrega">
+                <option value="BIBLIOTECA">Biblioteca central</option>
+                <option value="CAFETERIA">Cafetería</option>
+                <option value="PATIO">Patio de Ingeniería</option>
+                <option value="SISTEMAS">Edificio de Sistemas</option>
+                <option value="OTRO">Otro punto del campus</option>
+            </select>
+
+            <button class="boton-principal" type="submit" style="margin-top:16px;">Publicar</button>
+        </form>
+
+        <aside class="panel">
+            <h3>Foto del producto</h3>
+            <label class="drop" for="imagen">Subir imagen (opcional)</label>
+            <input id="imagen" type="file" name="imagen" accept="image/*" style="margin-top:10px;">
+            <p class="ayuda">Si no subes foto, se usará el ícono del tipo de publicación.</p>
+
+            <h3 style="margin-top:22px;">Consejos</h3>
+            <p class="ayuda">Usa un título claro, describe el estado y elige un punto de entrega dentro del campus.</p>
+        </aside>
+    </div>
+</div>
+{% endblock %}

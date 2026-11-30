@@ -1,0 +1,67 @@
+# ============================================================
+# Entornos virtuales
+# ============================================================
+.venv/
+venv/
+env/
+ENV/
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ============================================================
+# Django local
+# ============================================================
+db.sqlite3
+*.sqlite3
+staticfiles/
+media/
+
+# ============================================================
+# Configuración local con credenciales (NUNCA subir)
+# ============================================================
+.env
+.env.*
+!.env.example
+db_config.bat
+config/db_config.bat
+
+# ============================================================
+# Paquetes y respaldos locales
+# ============================================================
+Entrega_UniMarket/
+Entrega_UniMarket_v2/
+basedatos/
+*.dump
+UniMarket_Entrega.zip
+UniMarket_v2_Entrega.zip
+
+# ============================================================
+# Editores y sistema operativo
+# ============================================================
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Logs y temporales
+# ============================================================
+*.log
+*.tmp
+*.bak
+~$*

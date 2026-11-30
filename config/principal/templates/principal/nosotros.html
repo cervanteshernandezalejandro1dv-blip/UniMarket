@@ -1,0 +1,38 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Nosotros | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Nosotros</p>
+            <h1>Hecho en el Tec de Pachuca</h1>
+            <p class="subtitulo">UniMarket nace como proyecto de Negocios Electrónicos para conectar a la comunidad estudiantil.</p>
+        </div>
+    </div>
+
+    <div class="info-grid">
+        <article class="info-card">
+            <h3>Qué es</h3>
+            <p>Un marketplace C2C donde estudiantes compran y venden productos, comida y servicios dentro del campus.</p>
+        </article>
+        <article class="info-card">
+            <h3>Cómo se financia</h3>
+            <p>Cada vendedor agrega una aportación al publicar. El comprador ve un solo precio final, sin cargo extra en caja.</p>
+        </article>
+        <article class="info-card">
+            <h3>Confianza</h3>
+            <p>Las cuentas se verifican con credencial y, en el caso de vendedores, con horario de semestre.</p>
+        </article>
+    </div>
+
+    <section class="cta" style="margin-top:28px;">
+        <div>
+            <h2>Conoce los roles de la plataforma</h2>
+            <p class="subtitulo">Visitante, comprador, vendedor y administrador.</p>
+        </div>
+        <a class="boton-principal" href="{% url 'roles' %}">Ver tipos de usuario</a>
+    </section>
+</div>
+{% endblock %}

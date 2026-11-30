@@ -1,0 +1,14 @@
+{% with u=request.resolver_match.url_name %}
+<nav class="subnav subnav-rol" aria-label="Panel de administración">
+    <span class="subnav-rol-tag">Administración</span>
+    <a class="{% if u == 'dashboard' %}activo{% endif %}" href="{% url 'admin_panel:dashboard' %}">Resumen</a>
+    <a class="{% if u == 'verificacion' %}activo{% endif %}" href="{% url 'admin_panel:verificacion' %}">Verificaciones</a>
+    <a class="{% if u == 'promociones' %}activo{% endif %}" href="{% url 'admin_panel:promociones' %}">Promociones</a>
+    <a class="{% if u == 'reportes' %}activo{% endif %}" href="{% url 'admin_panel:reportes' %}">Reportes</a>
+    <a class="{% if u == 'mensajes' %}activo{% endif %}" href="{% url 'admin_panel:mensajes' %}">Mensajes</a>
+    <a class="{% if u == 'publicaciones_lista' %}activo{% endif %}" href="{% url 'admin_panel:publicaciones_lista' %}">Publicaciones</a>
+    <a class="{% if u == 'publicacion_nueva' %}activo{% endif %}" href="{% url 'admin_panel:publicacion_nueva' %}">Nueva publicación</a>
+    <a class="{% if u == 'pedidos' %}activo{% endif %}" href="{% url 'admin_panel:pedidos' %}">Pedidos</a>
+    <a class="{% if u == 'clientes' %}activo{% endif %}" href="{% url 'admin_panel:clientes' %}">Usuarios</a>
+</nav>
+{% endwith %}

@@ -1,0 +1,75 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Gestionar publicaciones | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'admin_panel:dashboard' %}">Administración</a> / Publicaciones</p>
+            <h1>Gestión de publicaciones</h1>
+            <p class="subtitulo">Productos, comida y servicios de todos los vendedores.</p>
+        </div>
+        <a class="boton-principal" href="{% url 'admin_panel:publicacion_nueva' %}">Nueva publicación</a>
+    </div>
+
+    {% include "principal/admin_panel/_nav.html" %}
+
+    <form class="panel filtros" method="get" action="{% url 'admin_panel:publicaciones_lista' %}">
+        <div class="filtro-campo">
+            <label>Buscar por título o vendedor</label>
+            <input type="search" name="buscar" value="{{ busqueda }}" placeholder="Calculadora, Daniel, tacos…">
+        </div>
+        <div class="filtro-acciones">
+            <button class="boton-principal" type="submit">Buscar</button>
+            <a class="boton-suave" href="{% url 'admin_panel:publicaciones_lista' %}">Limpiar</a>
+        </div>
+    </form>
+
+    <div class="tabla-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Publicación</th>
+                    <th>Tipo</th>
+                    <th>Vendedor</th>
+                    <th>Precio final</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in publicaciones %}
+                    <tr>
+                        <td><strong>{{ p.emoji }} {{ p.titulo }}</strong></td>
+                        <td>{{ p.get_tipo_display }}</td>
+                        <td>{{ p.vendedor.get_full_name|default:p.vendedor.username }}</td>
+                        <td>${{ p.precio_final }}</td>
+                        <td>{{ p.etiqueta_stock }}</td>
+                        <td>
+                            {% if p.activa %}
+                                <span class="chip ok">Visible</span>
+                            {% else %}
+                                <span class="chip danger">Pausada</span>
+                            {% endif %}
+                        </td>
+                        <td class="acciones-fila">
+                            <a class="boton" href="{% url 'detalle' p.pk %}">Ver</a>
+                            <a class="boton" href="{% url 'admin_panel:publicacion_editar' p.pk %}">Editar</a>
+                            <form method="post" action="{% url 'admin_panel:publicacion_estado' p.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button class="boton-suave" type="submit">
+                                    {% if p.activa %}Pausar{% else %}Activar{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7">No hay publicaciones con ese criterio.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

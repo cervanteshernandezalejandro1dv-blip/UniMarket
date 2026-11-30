@@ -1,0 +1,46 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Crear cuenta | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="auth-card panel">
+        <p class="etiqueta">Únete al campus</p>
+        <h1>Crear cuenta</h1>
+        <p class="subtitulo">Compra o vende dentro del ITP.</p>
+
+        <form class="formulario" method="post" action="{% url 'registro' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for field in form %}
+                {% if field.name == "quiere_vender" %}
+                    <label class="pago-opcion" style="margin-top:8px;">
+                        {{ field }}
+                        {{ field.label }}
+                    </label>
+                {% else %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <p class="ayuda">{{ field.help_text }}</p>
+                    {% endif %}
+                {% endif %}
+
+                {% if field.errors %}
+                    <p class="mensaje error">{{ field.errors }}</p>
+                {% endif %}
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <p class="mensaje error">{{ form.non_field_errors }}</p>
+            {% endif %}
+
+            <button class="boton-principal ancho" type="submit">Crear cuenta</button>
+        </form>
+
+        <p class="ayuda" style="margin-top:16px;">
+            ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>.
+        </p>
+    </div>
+</div>
+{% endblock %}

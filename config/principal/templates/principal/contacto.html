@@ -1,0 +1,51 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Contacto | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Contacto</p>
+            <h1>Contáctanos</h1>
+            <p class="subtitulo">Escríbenos y el administrador recibirá tu mensaje.</p>
+        </div>
+    </div>
+
+    <div class="layout-2">
+        <form class="panel formulario" method="post" action="{% url 'contacto' %}">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <p class="mensaje error">{{ field.errors }}</p>
+                {% endif %}
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <p class="mensaje error">{{ form.non_field_errors }}</p>
+            {% endif %}
+
+            <button class="boton-principal" type="submit">Enviar mensaje</button>
+        </form>
+
+        <aside class="resumen">
+            <h3>Datos del campus</h3>
+            <div class="fila-resumen"><span>Ubicación</span><span>Pachuca, Hidalgo</span></div>
+            <div class="fila-resumen"><span>Correo</span><span>admin@itp.edu.mx</span></div>
+            <div class="fila-resumen"><span>Horario</span><span>Lun–Vie, 8:00–18:00</span></div>
+
+            <div class="divisor"></div>
+
+            <h3>¿Para qué sirve?</h3>
+            <p class="ayuda">
+                Dudas sobre pedidos, publicaciones, verificaciones o problemas
+                con la plataforma. Tu mensaje queda registrado en el panel de
+                administración.
+            </p>
+        </aside>
+    </div>
+</div>
+{% endblock %}

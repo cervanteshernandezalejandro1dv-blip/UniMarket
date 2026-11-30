@@ -1,0 +1,52 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Usuarios | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'admin_panel:dashboard' %}">Administración</a> / Usuarios</p>
+            <h1>Usuarios del marketplace</h1>
+            <p class="subtitulo">Compradores, vendedores y administradores registrados.</p>
+        </div>
+    </div>
+
+    {% include "principal/admin_panel/_nav.html" %}
+
+    <div class="tabla-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Verificado</th>
+                    <th>Compras</th>
+                    <th>Ventas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                    <tr>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>{{ u.get_full_name|default:"—" }}</td>
+                        <td>{{ u.email|default:"—" }}</td>
+                        <td>{{ u.perfil.get_rol_display }}</td>
+                        <td>
+                            <span class="chip {% if u.perfil.estado_verificacion == 'APROBADO' %}ok{% elif u.perfil.estado_verificacion == 'RECHAZADO' %}danger{% else %}warn{% endif %}">
+                                {{ u.perfil.get_estado_verificacion_display }}
+                            </span>
+                        </td>
+                        <td>{{ u.compras }}</td>
+                        <td>{{ u.ventas }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7">Sin usuarios.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

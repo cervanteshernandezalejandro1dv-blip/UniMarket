@@ -1,0 +1,13 @@
+* text=auto
+
+# Scripts de shell con finales de línea LF (Render/Linux)
+*.sh text eol=lf
+
+# Archivos binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.dump binary

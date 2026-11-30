@@ -1,0 +1,233 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Inicio | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <section class="hero">
+        <p class="etiqueta">Marketplace del ITP</p>
+        <h1>{% if perfil_usuario.es_vendedor %}Vende y compra dentro del campus{% else %}Compra en el campus, sin salir del Tec{% endif %}</h1>
+        <p>
+            {% if perfil_usuario.es_vendedor %}
+                Este es tu espacio de vendedor, pero también puedes comprar a otros compañeros. Administra tus publicaciones y pedidos desde tu panel.
+            {% else %}
+                Libros, apuntes, electrónicos, comida y servicios de estudiantes del Instituto Tecnológico de Pachuca. El precio que ves ya incluye la aportación a UniMarket.
+            {% endif %}
+        </p>
+        <div class="hero-acciones">
+            <a class="boton-principal" href="{% url 'productos' %}">Explorar el catálogo</a>
+            {% if perfil_usuario.es_vendedor %}
+                <a class="boton-suave" href="{% url 'panel_vendedor' %}">Mi panel de vendedor</a>
+            {% elif user.is_authenticated %}
+                <a class="boton-suave" href="{% url 'perfil' %}">Mis pedidos</a>
+            {% else %}
+                <a class="boton-suave" href="{% url 'registro' %}">Crear mi cuenta</a>
+            {% endif %}
+        </div>
+
+        <div class="hero-datos">
+            <div><strong>{{ total_publicaciones }}</strong><span>publicaciones activas</span></div>
+            <div><strong>{{ total_vendedores }}</strong><span>vendedores del campus</span></div>
+            <div><strong>{{ total_categorias }}</strong><span>categorías</span></div>
+        </div>
+    </section>
+
+    {% if user.is_authenticated and perfil_usuario.es_vendedor %}
+        <section class="seccion">
+            <div class="panel" style="padding:18px 22px;">
+                <strong>Estás en modo vendedor</strong>
+                <p class="ayuda" style="margin-top:4px;">
+                    Puedes publicar, revisar pedidos y también comprar productos de otros vendedores.
+                </p>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="guia-rapida" id="guia-rapida" hidden>
+        <div class="guia-cabecera">
+            <div>
+                <p class="etiqueta">Guía rápida</p>
+                <h2>Cómo funciona UniMarket</h2>
+                <p class="ayuda">Sin registrarte puedes explorar. Para comprar solo necesitas una cuenta.</p>
+            </div>
+            <button class="guia-cerrar" id="cerrar-guia" type="button" aria-label="Cerrar guía">×</button>
+        </div>
+
+        <div class="guia-pasos">
+            <article>
+                <span>01</span>
+                <h3>Explora</h3>
+                <p>Busca productos, comida o servicios por categoría.</p>
+            </article>
+            <article>
+                <span>02</span>
+                <h3>Compra</h3>
+                <p>Agrega al carrito y paga con tarjeta o PayPal de práctica.</p>
+            </article>
+            <article>
+                <span>03</span>
+                <h3>Coordina</h3>
+                <p>Chatea con el vendedor para acordar la entrega en el campus.</p>
+            </article>
+            {% if user.is_authenticated and not perfil_usuario.es_vendedor %}
+                <article>
+                    <span>04</span>
+                    <h3>Recibe</h3>
+                    <p>Acuerda la entrega, recibe tu producto y deja tu reseña al vendedor.</p>
+                </article>
+            {% else %}
+                <article>
+                    <span>04</span>
+                    <h3>Vende</h3>
+                    <p>Sube tu credencial y espera la aprobación del administrador.</p>
+                </article>
+            {% endif %}
+        </div>
+
+        <button class="boton-principal" id="entendido-guia" type="button">Entendido</button>
+    </section>
+
+    <section class="seccion">
+        <a class="promo" href="{% url 'promocion' %}">
+            <div>
+                <p class="etiqueta">Promoción de la semana</p>
+                <h2>Semana de Ingeniería en Sistemas</h2>
+                <p>Del 6 al 12 de octubre · tutorías, apuntes, café de receso y accesorios con precio especial de campus.</p>
+                <span class="boton-secundario">Ver promoción</span>
+            </div>
+            <div class="promo-visual">💻</div>
+        </a>
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-cabeza">
+            <div>
+                <h2>Categorías</h2>
+                <p class="subtitulo">Todo lo que se mueve dentro del Tec.</p>
+            </div>
+            <a href="{% url 'categorias' %}">Ver todas</a>
+        </div>
+
+        <div class="categorias">
+            {% for categoria in categorias %}
+                <a class="categoria" href="{% url 'productos' %}?categoria={{ categoria.pk }}">
+                    <span>{{ categoria.icono }}</span>{{ categoria.nombre }}
+                    <small>{{ categoria.total }} publicaciones</small>
+                </a>
+            {% empty %}
+                <p>Todavía no hay categorías.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-cabeza">
+            <div>
+                <h2>Productos destacados</h2>
+                <p class="subtitulo">Material y equipo publicado por estudiantes.</p>
+            </div>
+            <a href="{% url 'productos' %}?tipo=PRODUCTO">Ver todo</a>
+        </div>
+
+        <div class="rejilla">
+            {% for p in productos %}
+                {% include "principal/_tarjeta.html" %}
+            {% empty %}
+                <p>Todavía no hay productos publicados.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-cabeza">
+            <div>
+                <h2>Comida destacada</h2>
+                <p class="subtitulo">Receso, entre clases o para el taller.</p>
+            </div>
+            <a href="{% url 'productos' %}?tipo=COMIDA">Ver comida</a>
+        </div>
+
+        <div class="rejilla">
+            {% for p in comida %}
+                {% include "principal/_tarjeta.html" %}
+            {% empty %}
+                <p>Todavía no hay comida publicada.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-cabeza">
+            <div>
+                <h2>Servicios destacados</h2>
+                <p class="subtitulo">Tutorías, diseño y programación entre compañeros.</p>
+            </div>
+            <a href="{% url 'productos' %}?tipo=SERVICIO">Ver servicios</a>
+        </div>
+
+        <div class="rejilla">
+            {% for p in servicios %}
+                {% include "principal/_tarjeta.html" %}
+            {% empty %}
+                <p>Todavía no hay servicios publicados.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="seccion info-grid">
+        <article class="info-card">
+            <h3>Comunitario</h3>
+            <p>Estudiantes venden a estudiantes. El modelo es principalmente C2C, con espacio también para servicios.</p>
+        </article>
+        <article class="info-card">
+            <h3>Precio claro</h3>
+            <p>La aportación a UniMarket se integra al precio publicado. En el pago no aparece como cargo extra.</p>
+        </article>
+        <article class="info-card">
+            <h3>Campus ITP</h3>
+            <p>Entregas en puntos del instituto. Horarios de vendedores validados cada semestre.</p>
+        </article>
+    </section>
+
+    <section class="cta">
+        <div>
+            {% if perfil_usuario.es_vendedor %}
+                <h2>¿Tienes algo para vender este semestre?</h2>
+                <p class="subtitulo">Publica un producto, comida o servicio y define cuánto quieres recibir.</p>
+            {% else %}
+                <h2>Encuentra lo que necesitas este semestre</h2>
+                <p class="subtitulo">Libros, apuntes, equipo, comida y servicios de tus compañeros del campus.</p>
+            {% endif %}
+        </div>
+        {% if perfil_usuario.es_vendedor %}
+            <a class="boton-principal" href="{% url 'publicar' %}">Publicar ahora</a>
+        {% else %}
+            <a class="boton-principal" href="{% url 'productos' %}">Explorar el catálogo</a>
+        {% endif %}
+    </section>
+</div>
+
+<script>
+    const guia = document.getElementById("guia-rapida");
+
+    function cerrarGuia() {
+        if (guia) guia.hidden = true;
+        try { localStorage.setItem("um_guia_v2", "hecho"); } catch (e) {}
+    }
+
+    if (guia) {
+        let vista = false;
+        try { vista = localStorage.getItem("um_guia_v2") === "hecho"; } catch (e) {}
+
+        if (!vista || location.hash === "#guia-rapida") {
+            guia.hidden = false;
+            if (location.hash === "#guia-rapida") {
+                setTimeout(() => guia.scrollIntoView({ behavior: "smooth" }), 150);
+            }
+        }
+
+        document.getElementById("cerrar-guia")?.addEventListener("click", cerrarGuia);
+        document.getElementById("entendido-guia")?.addEventListener("click", cerrarGuia);
+    }
+</script>
+{% endblock %}

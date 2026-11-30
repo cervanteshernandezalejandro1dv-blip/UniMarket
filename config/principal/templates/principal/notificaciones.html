@@ -1,0 +1,34 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Notificaciones | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Notificaciones</p>
+            <h1>Notificaciones</h1>
+            <p class="subtitulo">Pedidos, reseñas y avisos de UniMarket.</p>
+        </div>
+    </div>
+
+    {% for notificacion in notificaciones %}
+        <article class="item-linea">
+            <div class="item-foto">🔔</div>
+            <div>
+                <strong>{{ notificacion.titulo }}</strong>
+                <div class="ayuda">{{ notificacion.mensaje }}</div>
+                <div class="ayuda">{{ notificacion.fecha|date:"d/m/Y H:i" }}</div>
+            </div>
+            {% if notificacion.url %}
+                <a class="boton-suave" href="{{ notificacion.url }}">Ver</a>
+            {% endif %}
+        </article>
+    {% empty %}
+        <div class="panel vacio">
+            <h3>Sin notificaciones</h3>
+            <p>Cuando tengas un pedido o una reseña aparecerá aquí.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

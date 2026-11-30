@@ -1,0 +1,72 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Verificaciones | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'admin_panel:dashboard' %}">Administración</a> / Verificaciones</p>
+            <h1>Verificación de cuentas</h1>
+            <p class="subtitulo">Aprueba o retira la verificación de compradores y vendedores.</p>
+        </div>
+    </div>
+
+    {% include "principal/admin_panel/_nav.html" %}
+
+    <div class="tabla-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Carrera</th>
+                    <th>Credencial</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perfil in perfiles %}
+                    <tr>
+                        <td><strong>{{ perfil.usuario.username }}</strong></td>
+                        <td>{{ perfil.correo_institucional|default:perfil.usuario.email|default:"—" }}</td>
+                        <td>{{ perfil.get_rol_display }}</td>
+                        <td>{{ perfil.carrera|default:"—" }}</td>
+                        <td>
+                            {% if perfil.credencial %}
+                                <a href="{{ perfil.credencial.url }}" target="_blank">Ver foto</a>
+                            {% else %}
+                                Sin foto
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="chip {% if perfil.estado_verificacion == 'APROBADO' %}ok{% elif perfil.estado_verificacion == 'RECHAZADO' %}danger{% else %}warn{% endif %}">
+                                {{ perfil.get_estado_verificacion_display }}
+                            </span>
+                        </td>
+                        <td class="acciones-fila">
+                            {% if perfil.verificado %}
+                                <form method="post" action="{% url 'admin_panel:verificar_usuario' perfil.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="rechazar">
+                                    <button class="boton-peligro" type="submit">Retirar</button>
+                                </form>
+                            {% else %}
+                                <form method="post" action="{% url 'admin_panel:verificar_usuario' perfil.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="aprobar">
+                                    <button class="boton-principal" type="submit">Aprobar</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7">No hay perfiles registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Pedidos | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'admin_panel:dashboard' %}">Administración</a> / Pedidos</p>
+            <h1>Gestión de pedidos</h1>
+            <p class="subtitulo">Todos los pedidos generados en UniMarket.</p>
+        </div>
+    </div>
+
+    {% include "principal/admin_panel/_nav.html" %}
+
+    <div class="tabla-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Comprador</th>
+                    <th>Vendedor</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Pago</th>
+                    <th>Fecha</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pedido in pedidos %}
+                    <tr>
+                        <td><strong>{{ pedido.folio }}</strong></td>
+                        <td>{{ pedido.nombre_comprador }}</td>
+                        <td>{{ pedido.vendedor.get_full_name|default:pedido.vendedor.username }}</td>
+                        <td>${{ pedido.total }}</td>
+                        <td>
+                            <span class="chip {% if pedido.estado == 'ENTREGADO' %}ok{% elif pedido.estado == 'CANCELADO' %}danger{% else %}warn{% endif %}">
+                                {{ pedido.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>{{ pedido.get_estado_pago_display }}</td>
+                        <td>{{ pedido.fecha|date:"d/m/Y H:i" }}</td>
+                        <td><a class="boton" href="{% url 'seguimiento' pedido.pk %}">Ver</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">Todavía no hay pedidos.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

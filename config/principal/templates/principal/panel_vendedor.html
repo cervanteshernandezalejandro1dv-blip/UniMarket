@@ -1,0 +1,133 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Panel del vendedor | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Vendedor</p>
+            <h1>Panel del vendedor</h1>
+            <p class="subtitulo">Hola, {{ perfil.nombre }}. Aquí ves tus pedidos y publicaciones.</p>
+        </div>
+        <a class="boton-principal" href="{% url 'publicar' %}">Publicar</a>
+    </div>
+
+    {% include "principal/_nav_vendedor.html" %}
+
+    <div class="alerta {% if perfil.verificado %}info{% else %}aviso{% endif %}">
+        <span>
+            Estado:
+            <strong>{% if perfil.verificado %}vendedor verificado{% else %}verificación pendiente{% endif %}</strong>
+        </span>
+        <a class="boton" href="{% url 'actualizar_horario' %}">Actualizar horario</a>
+    </div>
+
+    <div class="stats">
+        <article class="stat"><span class="ayuda">Ventas del mes</span><strong>${{ ventas_mes|floatformat:2 }}</strong></article>
+        <article class="stat"><span class="ayuda">Aportaciones</span><strong>${{ aportaciones|floatformat:2 }}</strong></article>
+        <article class="stat"><span class="ayuda">Pedidos activos</span><strong>{{ activos }}</strong></article>
+        <article class="stat"><span class="ayuda">Calificación</span><strong>{% if calificacion %}★ {{ calificacion|floatformat:1 }}{% else %}Nuevo{% endif %}</strong></article>
+    </div>
+
+    <section class="seccion">
+        <div class="seccion-cabeza">
+            <div>
+                <h2>Pedidos por atender</h2>
+                <p class="subtitulo">Actualiza el estado para avisar al comprador.</p>
+            </div>
+        </div>
+
+        {% for pedido in pedidos %}
+            <div class="item-linea">
+                <div class="item-foto">{{ pedido.detalles.first.publicacion.emoji|default:"📦" }}</div>
+                <div>
+                    <strong>{{ pedido.detalles.first.titulo }}</strong>
+                    <div class="ayuda">
+                        Comprador: {{ pedido.nombre_comprador }}
+                        · {{ pedido.folio }}
+                        · {{ pedido.get_punto_entrega_display }}
+                    </div>
+                </div>
+                <span class="chip {% if pedido.estado == 'ENTREGADO' %}ok{% elif pedido.estado == 'CANCELADO' %}danger{% else %}warn{% endif %}">
+                    {{ pedido.get_estado_display }}
+                </span>
+
+                <div class="acciones-fila">
+                    {% if pedido.estado == "PENDIENTE" %}
+                        <form method="post" action="{% url 'cambiar_estado_pedido' pedido.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="estado" value="EN_PREPARACION">
+                            <button class="boton" type="submit">Marcar preparado</button>
+                        </form>
+                    {% elif pedido.estado == "EN_PREPARACION" %}
+                        <form method="post" action="{% url 'cambiar_estado_pedido' pedido.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="estado" value="LISTO">
+                            <button class="boton" type="submit">Marcar listo</button>
+                        </form>
+                    {% elif pedido.estado == "LISTO" %}
+                        <form method="post" action="{% url 'cambiar_estado_pedido' pedido.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="estado" value="ENTREGADO">
+                            <button class="boton-principal" type="submit">Marcar entregado</button>
+                        </form>
+                    {% else %}
+                        <a class="boton-suave" href="{% url 'seguimiento' pedido.pk %}">Ver</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="panel vacio">
+                <h3>Sin pedidos todavía</h3>
+                <p>Cuando alguien compre algo tuyo aparecerá aquí.</p>
+            </div>
+        {% endfor %}
+    </section>
+
+    <section class="seccion">
+        <div class="seccion-cabeza">
+            <div>
+                <h2>Publicaciones y stock</h2>
+                <p class="subtitulo">Lo que estás ofreciendo en el campus.</p>
+            </div>
+            <a href="{% url 'mis_publicaciones' %}">Administrar</a>
+        </div>
+
+        <div class="tabla-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Título</th>
+                        <th>Precio al comprador</th>
+                        <th>Tú recibes</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in publicaciones %}
+                        <tr>
+                            <td><div class="mini-foto">{{ p.emoji }}</div></td>
+                            <td><a href="{% url 'detalle' p.pk %}">{{ p.titulo }}</a></td>
+                            <td>${{ p.precio_final }}</td>
+                            <td>${{ p.precio_vendedor }}</td>
+                            <td>{{ p.etiqueta_stock }}</td>
+                            <td>
+                                {% if p.activa %}
+                                    <span class="chip ok">Activo</span>
+                                {% else %}
+                                    <span class="chip danger">Pausado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6">Todavía no has publicado nada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

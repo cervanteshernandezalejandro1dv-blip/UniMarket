@@ -1,0 +1,36 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Iniciar sesión | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="auth-card panel">
+        <p class="etiqueta">Cuenta UniMarket</p>
+        <h1>Iniciar sesión</h1>
+        <p class="subtitulo">Entra para comprar, vender y ver tus pedidos.</p>
+
+        <form class="formulario" method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <label>Usuario</label>
+            <input type="text" name="username" required autofocus placeholder="alejandro">
+
+            <label>Contraseña</label>
+            <input type="password" name="password" required placeholder="••••••••">
+
+            <button class="boton-principal ancho" type="submit">Entrar</button>
+        </form>
+
+        <p class="ayuda" style="margin-top:16px;">
+            Cuenta demo: <strong>alejandro</strong> / <strong>unimarket123</strong>
+        </p>
+        <p class="ayuda">
+            ¿Solo quieres comprar? <a href="{% url 'productos' %}">Puedes hacerlo como invitado</a>.
+        </p>
+        <p class="ayuda">
+            ¿No tienes cuenta? <a href="{% url 'registro' %}">Regístrate aquí</a>.
+        </p>
+    </div>
+</div>
+{% endblock %}

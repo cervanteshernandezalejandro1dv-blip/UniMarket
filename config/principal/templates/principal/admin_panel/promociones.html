@@ -1,0 +1,63 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Promociones | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'admin_panel:dashboard' %}">Administración</a> / Promociones</p>
+            <h1>Gestión de promociones</h1>
+        </div>
+        <a class="boton-suave" href="{% url 'promocion' %}">Ver en el sitio</a>
+    </div>
+
+    {% include "principal/admin_panel/_nav.html" %}
+
+    <div class="layout-2">
+        <form class="panel formulario" action="{% url 'admin_panel:promociones' %}" method="get">
+            <h3>Nueva promoción</h3>
+            <label>Nombre / carrera</label>
+            <input type="text" value="Semana de Ingeniería en Sistemas">
+            <div class="auth" style="gap:12px;">
+                <div>
+                    <label>Fecha inicial</label>
+                    <input type="text" value="06/10/2026">
+                </div>
+                <div>
+                    <label>Fecha final</label>
+                    <input type="text" value="12/10/2026">
+                </div>
+            </div>
+            <label>Banner</label>
+            <div class="drop">Subir banner</div>
+            <label>Productos relacionados</label>
+            <div class="checks">
+                <span class="check activo">Tacos de guisado</span>
+                <span class="check activo">Calculadora</span>
+                <span class="check activo">Café</span>
+            </div>
+            <button class="boton-principal" type="submit" style="margin-top:16px;">Publicar promoción</button>
+        </form>
+        <aside class="panel">
+            <h3>Promociones activas</h3>
+            <article class="info-card" style="box-shadow:none;background:var(--fondo);margin-bottom:10px;">
+                <strong>Semana de Sistemas</strong>
+                <p class="ayuda">6–12 oct</p>
+                <div class="acciones-fila">
+                    <button class="boton" type="button">Editar</button>
+                    <button class="boton" type="button">Pausar</button>
+                </div>
+            </article>
+            <article class="info-card" style="box-shadow:none;background:var(--fondo);">
+                <strong>Semana de Mecatrónica</strong>
+                <p class="ayuda">13–17 oct</p>
+                <div class="acciones-fila">
+                    <button class="boton" type="button">Editar</button>
+                    <button class="boton" type="button">Pausar</button>
+                </div>
+            </article>
+        </aside>
+    </div>
+</div>
+{% endblock %}

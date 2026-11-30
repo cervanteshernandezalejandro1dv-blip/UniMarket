@@ -1,0 +1,66 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Pedido confirmado | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <section class="confirmacion-hero">
+        <div class="check-animado">✓</div>
+        <h1>¡Pedido confirmado!</h1>
+        <p class="subtitulo">Los vendedores ya recibieron tu pedido. Puedes seguir el estado desde tu perfil.</p>
+        {% if not user.is_authenticated %}
+            <p class="ayuda">
+                Compraste como invitado. Guarda tus folios; los necesitarás si quieres aclarar algo con el vendedor.
+            </p>
+        {% endif %}
+    </section>
+
+    {% for pedido in pedidos %}
+        <article class="panel pedido-card">
+            <div class="pedido-cabeza">
+                <div>
+                    <span class="chip">{{ pedido.folio }}</span>
+                    <h3 style="margin:8px 0 2px;">Pedido a {{ pedido.vendedor.get_full_name|default:pedido.vendedor.username }}</h3>
+                    <p class="ayuda">{{ pedido.get_punto_entrega_display }} · {{ pedido.get_metodo_pago_display }}</p>
+                </div>
+                <span class="chip {% if pedido.estado == 'ENTREGADO' %}ok{% elif pedido.estado == 'CANCELADO' %}danger{% else %}warn{% endif %}">
+                    {{ pedido.get_estado_display }}
+                </span>
+            </div>
+
+            {% for detalle in pedido.detalles.all %}
+                <div class="fila-resumen">
+                    <span>{{ detalle.titulo }} × {{ detalle.cantidad }}</span>
+                    <span>${{ detalle.subtotal }}</span>
+                </div>
+            {% endfor %}
+
+            <div class="divisor"></div>
+            <div class="fila-resumen">
+                <strong>Total del pedido</strong>
+                <strong>${{ pedido.total }}</strong>
+            </div>
+
+            <div class="tarjeta-acciones" style="margin-top:14px;">
+                {% if user.is_authenticated %}
+                    <a class="boton-suave" href="{% url 'seguimiento' pedido.pk %}">Ver seguimiento</a>
+                {% endif %}
+                <a class="boton-suave" href="{% url 'perfil_vendedor' pedido.vendedor.pk %}">Ver vendedor</a>
+            </div>
+        </article>
+    {% empty %}
+        <div class="panel vacio">
+            <h3>No encontramos tu pedido</h3>
+            <p>Revisa tu perfil para ver el historial completo.</p>
+        </div>
+    {% endfor %}
+
+    <div class="cta" style="margin-top:24px;">
+        <div>
+            <h2>Total de esta compra: ${{ total }}</h2>
+            <p class="subtitulo">Puedes revisar todos tus pedidos cuando quieras.</p>
+        </div>
+        <a class="boton-principal" href="{% url 'perfil' %}">Ir a mi perfil</a>
+    </div>
+</div>
+{% endblock %}

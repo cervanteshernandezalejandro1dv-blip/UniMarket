@@ -1,0 +1,56 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Tipos de usuario | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'nosotros' %}">Nosotros</a> / Roles</p>
+            <h1>Tipos de usuario</h1>
+            <p class="subtitulo">Representación visual. Aún no hay permisos reales.</p>
+        </div>
+    </div>
+
+    <div class="roles-grid">
+        <article class="info-card">
+            <h3>Visitante</h3>
+            <p>Ve inicio, catálogo, categorías, búsqueda, promociones y perfiles. No compra ni chatea.</p>
+            <a class="boton-suave" href="{% url 'productos' %}">Explorar</a>
+        </article>
+        <article class="info-card">
+            <h3>Comprador</h3>
+            <p>Carrito, checkout, confirmación, pedidos, seguimiento, chat y calificación.</p>
+            <a class="boton-suave" href="{% url 'registro' %}">Registro comprador</a>
+        </article>
+        <article class="info-card">
+            <h3>Vendedor</h3>
+            <p>Todo lo del comprador más publicar, stock, pedidos, ganancias y horario.</p>
+            {% if perfil_usuario.es_vendedor %}
+                <a class="boton-suave" href="{% url 'panel_vendedor' %}">Panel vendedor</a>
+            {% else %}
+                <a class="boton-suave" href="{% url 'perfil' %}">Quiero vender</a>
+            {% endif %}
+        </article>
+        <article class="info-card">
+            <h3>Administrador</h3>
+            <p>Valida credenciales y horarios, promociones, reportes, usuarios y moderación.</p>
+            <a class="boton-suave" href="{% url 'admin_panel:dashboard' %}">Panel admin</a>
+        </article>
+    </div>
+
+    <div class="tabla-wrap" style="margin-top:28px;">
+        <table>
+            <thead>
+                <tr><th>Usuario</th><th>Para entrar</th><th>Puede hacer</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Visitante</td><td>Nada</td><td>Consultar el catálogo</td></tr>
+                <tr><td>Comprador</td><td>Correo + credencial</td><td>Comprar, chatear, seguir pedidos</td></tr>
+                <tr><td>Vendedor</td><td>Correo + credencial + horario</td><td>Publicar y atender ventas</td></tr>
+                <tr><td>Administrador</td><td>Cuenta institucional</td><td>Validar, promover y reportar</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

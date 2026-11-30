@@ -1,0 +1,72 @@
+{% extends "principal/base.html" %}
+
+{% block title %}{{ vendedor.get_full_name|default:vendedor.username }} | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <p class="migas" style="margin-top:24px;">
+        <a href="{% url 'productos' %}">Explorar</a> / Vendedor
+    </p>
+
+    <div class="panel vendedor-hero">
+        <div style="display:flex;gap:14px;align-items:center;">
+            <div class="avatar avatar-grande">{{ perfil_vendedor.inicial }}</div>
+            <div>
+                <h1 style="margin:0;">{{ perfil_vendedor.nombre }}</h1>
+                <p class="subtitulo">
+                    {{ perfil_vendedor.carrera|default:"Estudiante del ITP" }}
+                    {% if perfil_vendedor.verificado %} · Vendedor verificado{% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            {% if perfil_vendedor.calificacion %}
+                <span class="chip ok">★ {{ perfil_vendedor.calificacion|floatformat:1 }}</span>
+            {% else %}
+                <span class="chip">Sin reseñas</span>
+            {% endif %}
+            <span class="chip">{{ perfil_vendedor.ventas }} ventas</span>
+            <a class="boton-principal" href="{% url 'chat' vendedor.username %}">Enviar mensaje</a>
+        </div>
+    </div>
+
+    <section class="seccion">
+        <div class="seccion-cabeza">
+            <div>
+                <h2>Publicaciones</h2>
+                <p class="subtitulo">Lo que este estudiante ofrece en el campus.</p>
+            </div>
+        </div>
+
+        <div class="rejilla">
+            {% for p in publicaciones %}
+                {% include "principal/_tarjeta.html" %}
+            {% empty %}
+                <div class="panel vacio">
+                    <h3>Sin publicaciones activas</h3>
+                    <p>Este vendedor no tiene productos disponibles por ahora.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="seccion">
+        <h2>Reseñas</h2>
+        <div class="resenas" style="margin-top:12px;">
+            {% for resena in resenas %}
+                <article class="resena">
+                    <strong>
+                        {% for _ in "12345"|make_list %}{% if forloop.counter <= resena.calificacion %}★{% else %}☆{% endif %}{% endfor %}
+                        {{ resena.comprador.get_full_name|default:resena.comprador.username }}
+                    </strong>
+                    <p>“{{ resena.comentario|default:"Sin comentario." }}”</p>
+                    <span class="ayuda">{{ resena.fecha|date:"d/m/Y" }}</span>
+                </article>
+            {% empty %}
+                <p class="ayuda">Todavía no hay reseñas de este vendedor.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

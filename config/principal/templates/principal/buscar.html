@@ -1,0 +1,60 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Buscar | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Buscar</p>
+            <h1>{% if q %}Resultados para “{{ q }}”{% else %}Búsqueda en el campus{% endif %}</h1>
+            <p class="subtitulo">Filtra por categoría o tipo para encontrar justo lo que necesitas.</p>
+        </div>
+    </div>
+
+    <form class="panel filtros" method="get" action="{% url 'buscar' %}">
+        <div class="filtro-campo">
+            <label>Palabra clave</label>
+            <input type="search" name="q" value="{{ q }}" placeholder="Apuntes, café, calculadora…">
+        </div>
+        <div class="filtro-campo">
+            <label>Categoría</label>
+            <select name="categoria">
+                <option value="">Todas</option>
+                {% for categoria in categorias %}
+                    <option value="{{ categoria.pk }}" {% if categoria_sel == categoria.pk|stringformat:"s" %}selected{% endif %}>{{ categoria.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filtro-campo">
+            <label>Tipo</label>
+            <select name="tipo">
+                <option value="">Todos</option>
+                {% for valor, etiqueta in tipos %}
+                    <option value="{{ valor }}" {% if tipo_sel == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filtro-acciones">
+            <button class="boton-principal" type="submit">Buscar</button>
+            <a class="boton-suave" href="{% url 'buscar' %}">Limpiar</a>
+        </div>
+    </form>
+
+    <div class="resultado-info">
+        <strong>{{ publicaciones|length }}</strong> resultado{{ publicaciones|length|pluralize:"s" }}
+    </div>
+
+    <div class="rejilla">
+        {% for p in publicaciones %}
+            {% include "principal/_tarjeta.html" %}
+        {% empty %}
+            <div class="panel vacio">
+                <h3>Sin resultados</h3>
+                <p>Intenta con otra palabra o revisa todas las categorías.</p>
+                <a class="boton-principal" href="{% url 'productos' %}">Explorar todo</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

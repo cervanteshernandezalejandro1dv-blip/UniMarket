@@ -1,0 +1,37 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Actualizar horario | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'panel_vendedor' %}">Panel vendedor</a> / Horario</p>
+            <h1>Actualizar horario del semestre</h1>
+        </div>
+    </div>
+
+    {% include "principal/_nav_vendedor.html" %}
+
+    <div class="alerta aviso">
+        <span>Inicio de semestre: sube tu horario nuevo para seguir vendiendo.</span>
+        <a href="{% url 'panel_vendedor' %}">Volver al panel</a>
+    </div>
+
+    <div class="layout-2">
+        <form class="panel formulario" action="{% url 'panel_vendedor' %}" method="get">
+            <label>Foto de mi horario actual</label>
+            <div class="drop">Subir horario del semestre</div>
+            <label>Observaciones (opcional)</label>
+            <textarea>Horario con espacios libres por la tarde.</textarea>
+            <button class="boton-principal" type="submit">Enviar a revisión</button>
+        </form>
+        <aside class="panel">
+            <h3>Estado</h3>
+            <div class="fila-resumen"><span>Semestre</span><strong>Ene–Jun 2026</strong></div>
+            <div class="fila-resumen"><span>Revisión</span><span class="chip warn">Pendiente</span></div>
+            <div class="fila-resumen"><span>Semestre anterior</span><span class="chip ok">Aprobado</span></div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

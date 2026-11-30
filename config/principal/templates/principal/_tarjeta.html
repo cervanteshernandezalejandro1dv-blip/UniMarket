@@ -1,0 +1,43 @@
+<article class="tarjeta">
+    <a class="tarjeta-media {{ p.tipo|lower }}" href="{% url 'detalle' p.pk %}">
+        {% if p.portada %}
+            <img src="{{ p.portada }}" alt="{{ p.titulo }}">
+        {% else %}
+            {{ p.emoji }}
+        {% endif %}
+    </a>
+
+    <div class="tarjeta-cuerpo">
+        <span class="chip">{{ p.categoria.nombre }}</span>
+        <h3><a href="{% url 'detalle' p.pk %}">{{ p.titulo }}</a></h3>
+        <p>{{ p.descripcion|default:"Publicado por un estudiante del campus."|truncatechars:78 }}</p>
+
+        <div class="meta">
+            <span>
+                {{ p.vendedor.get_full_name|default:p.vendedor.username }}
+                {% if p.rating_vendedor %}★ {{ p.rating_vendedor|floatformat:1 }}{% else %}· Nuevo{% endif %}
+            </span>
+            <span class="precio">${{ p.precio_final }}</span>
+        </div>
+
+        <p class="nota-precio">{{ p.etiqueta_stock }} · Precio final al comprador</p>
+
+        <div class="tarjeta-acciones">
+            <a class="boton-suave" href="{% url 'detalle' p.pk %}">Ver detalle</a>
+
+            {% if not user.is_authenticated %}
+                <a class="boton-principal" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Agregar</a>
+            {% elif p.vendedor_id == user.id %}
+                <span class="chip">Tu publicación</span>
+            {% elif p.disponible %}
+                <form method="post" action="{% url 'agregar_carrito' p.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="boton-principal" type="submit">Agregar</button>
+                </form>
+            {% else %}
+                <span class="chip danger">Agotado</span>
+            {% endif %}
+        </div>
+    </div>
+</article>

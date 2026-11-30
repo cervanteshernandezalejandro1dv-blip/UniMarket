@@ -1,0 +1,125 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Mi perfil | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Mi perfil</p>
+            <h1>{{ perfil.nombre }}</h1>
+            <p class="subtitulo">
+                {{ perfil.get_rol_display }}
+                {% if perfil.carrera %} · {{ perfil.carrera }}{% endif %}
+            </p>
+        </div>
+        {% if perfil.verificado %}
+            <span class="chip ok">Cuenta verificada</span>
+        {% else %}
+            <span class="chip warn">Verificación pendiente</span>
+        {% endif %}
+    </div>
+
+    <div class="perfil">
+        <aside class="panel menu-lateral">
+            <div style="display:flex;gap:10px;align-items:center;">
+                <div class="avatar">{{ perfil.inicial }}</div>
+                <div>
+                    <strong>{{ perfil.nombre }}</strong>
+                    <div class="ayuda">{{ user.email|default:"Sin correo" }}</div>
+                </div>
+            </div>
+            <a class="activo" href="{% url 'perfil' %}">Mis pedidos</a>
+            <a href="{% url 'notificaciones' %}">Notificaciones</a>
+            {% if perfil.es_vendedor %}
+                <a href="{% url 'panel_vendedor' %}">Ir al panel vendedor</a>
+                <a href="{% url 'mis_publicaciones' %}">Mis publicaciones</a>
+                <a href="{% url 'ganancias' %}">Mis ganancias</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="menu-salir" type="submit">Cerrar sesión</button>
+            </form>
+        </aside>
+
+        <div>
+            {% if not perfil.es_vendedor %}
+                <div class="alerta info" style="margin-bottom:16px;">
+                    <span>Compra sin problema. Si quieres vender, activa tu perfil de vendedor.</span>
+                    <form method="post" action="{% url 'activar_vendedor' %}">
+                        {% csrf_token %}
+                        <button class="boton-principal" type="submit">Quiero vender</button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <div class="stats">
+                <article class="stat"><span class="ayuda">Pedidos comprados</span><strong>{{ pedidos|length }}</strong></article>
+                {% if perfil.es_vendedor %}
+                    <article class="stat"><span class="ayuda">Pedidos vendidos</span><strong>{{ pedidos_vendidos }}</strong></article>
+                {% endif %}
+                <article class="stat"><span class="ayuda">Calificación</span><strong>{% if perfil.calificacion %}★ {{ perfil.calificacion|floatformat:1 }}{% else %}Nuevo{% endif %}</strong></article>
+            </div>
+
+            <h2 style="margin-top:24px;">Mis pedidos</h2>
+
+            {% for pedido in pedidos %}
+                <div class="item-linea">
+                    <div class="item-foto">{{ pedido.detalles.first.publicacion.emoji|default:"📦" }}</div>
+                    <div>
+                        <strong>{{ pedido.detalles.first.titulo }}</strong>
+                        <div class="ayuda">
+                            {{ pedido.vendedor.get_full_name|default:pedido.vendedor.username }}
+                            · {{ pedido.folio }}
+                            · {{ pedido.detalles.count }} artículo{{ pedido.detalles.count|pluralize:"s" }}
+                        </div>
+                    </div>
+                    <span class="chip {% if pedido.estado == 'ENTREGADO' %}ok{% elif pedido.estado == 'CANCELADO' %}danger{% else %}warn{% endif %}">
+                        {{ pedido.get_estado_display }}
+                    </span>
+                    <div>
+                        <span class="precio">${{ pedido.total }}</span>
+                        <a class="boton-suave" href="{% url 'seguimiento' pedido.pk %}">Seguir</a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="panel vacio">
+                    <h3>Todavía no tienes pedidos</h3>
+                    <p>Cuando compres algo del campus aparecerá aquí.</p>
+                    <a class="boton-principal" href="{% url 'productos' %}">Explorar catálogo</a>
+                </div>
+            {% endfor %}
+
+            <section class="panel formulario" style="margin-top:18px;">
+                <h3>Mis datos</h3>
+                <form method="post" action="{% url 'perfil' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <label>Nombre</label>
+                    <input type="text" name="nombre" value="{{ user.first_name }}">
+
+                    <label>Apellido</label>
+                    <input type="text" name="apellido" value="{{ user.last_name }}">
+
+                    <label>Correo institucional</label>
+                    <input type="email" name="email" value="{{ user.email }}">
+
+                    <label>Carrera</label>
+                    <input type="text" name="carrera" value="{{ perfil.carrera }}">
+
+                    <label>Teléfono</label>
+                    <input type="text" name="telefono" value="{{ perfil.telefono }}">
+
+                    <label>Foto de credencial</label>
+                    <input type="file" name="credencial" accept="image/*">
+                    <p class="ayuda">
+                        Si quieres vender, sube una foto clara de tu credencial.
+                        El administrador revisará tu solicitud.
+                    </p>
+
+                    <button class="boton-principal" type="submit">Guardar cambios</button>
+                </form>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

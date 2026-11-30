@@ -1,0 +1,92 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Seguimiento {{ pedido.folio }} | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'perfil' %}">Mi perfil</a> / Pedido {{ pedido.folio }}</p>
+            <h1>Seguimiento del pedido</h1>
+            <p class="subtitulo">Pedido a {{ pedido.vendedor.get_full_name|default:pedido.vendedor.username }} · {{ pedido.fecha|date:"d/m/Y H:i" }}</p>
+        </div>
+        <a class="boton-suave" href="{% url 'chat' pedido.vendedor.username %}">Hablar con el vendedor</a>
+    </div>
+
+    {% if pedido.estado == "CANCELADO" %}
+        <div class="alerta aviso">
+            <span>Este pedido fue cancelado.</span>
+        </div>
+    {% endif %}
+
+    <div class="layout-2">
+        <div class="panel">
+            <h3>Estado del pedido</h3>
+
+            <ol class="timeline">
+                {% for paso in pasos %}
+                    <li class="{{ paso.estado }}">
+                        <span class="timeline-punto"></span>
+                        <div>
+                            <strong>{{ paso.etiqueta }}</strong>
+                            {% if paso.estado == "activo" %}<div class="ayuda">Estado actual</div>{% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+
+            <h3 style="margin-top:24px;">Artículos</h3>
+            {% for detalle in pedido.detalles.all %}
+                <div class="fila-resumen">
+                    <span>{{ detalle.titulo }} × {{ detalle.cantidad }}</span>
+                    <span>${{ detalle.subtotal }}</span>
+                </div>
+            {% endfor %}
+            <div class="divisor"></div>
+            <div class="fila-resumen">
+                <strong>Total pagado</strong>
+                <strong>${{ pedido.total }}</strong>
+            </div>
+        </div>
+
+        <aside class="resumen">
+            <h3>Datos de entrega</h3>
+            <div class="fila-resumen"><span>Folio</span><strong>{{ pedido.folio }}</strong></div>
+            <div class="fila-resumen"><span>Punto</span><span>{{ pedido.get_punto_entrega_display }}</span></div>
+            <div class="fila-resumen"><span>Pago</span><span>{{ pedido.get_metodo_pago_display }}</span></div>
+            <div class="fila-resumen"><span>Estado del pago</span><span>{{ pedido.get_estado_pago_display }}</span></div>
+            <div class="fila-resumen"><span>Vendedor</span><span>{{ pedido.vendedor.get_full_name|default:pedido.vendedor.username }}</span></div>
+
+            {% if resena %}
+                <div class="divisor"></div>
+                <h3>Tu reseña</h3>
+                <p class="precio" style="font-size:1.3rem;">
+                    {% for _ in "12345"|make_list %}{% if forloop.counter <= resena.calificacion %}★{% else %}☆{% endif %}{% endfor %}
+                </p>
+                <p>{{ resena.comentario|default:"Sin comentario." }}</p>
+            {% endif %}
+        </aside>
+    </div>
+
+    {% if puede_resenar %}
+        <section class="panel formulario" style="margin-top:24px;">
+            <h3>Califica a tu vendedor</h3>
+            <p class="ayuda">Solo puedes calificar pedidos entregados.</p>
+            <form method="post" action="{% url 'crear_resena' pedido.pk %}">
+                {% csrf_token %}
+                <label>Calificación</label>
+                <select name="calificacion">
+                    <option value="5">★★★★★ Excelente</option>
+                    <option value="4">★★★★☆ Muy bien</option>
+                    <option value="3">★★★☆☆ Bien</option>
+                    <option value="2">★★☆☆☆ Regular</option>
+                    <option value="1">★☆☆☆☆ Malo</option>
+                </select>
+                <label>Comentario</label>
+                <textarea name="comentario" rows="3" placeholder="¿Cómo fue la entrega?"></textarea>
+                <button class="boton-principal" type="submit">Enviar reseña</button>
+            </form>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

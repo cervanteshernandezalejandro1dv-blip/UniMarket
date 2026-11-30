@@ -1,0 +1,87 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Mi carrito | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Carrito</p>
+            <h1>Mi carrito</h1>
+            <p class="subtitulo">Revisa tu pedido antes de elegir el punto de entrega.</p>
+        </div>
+        <a class="boton-suave" href="{% url 'productos' %}">Seguir comprando</a>
+    </div>
+
+    {% if detalles %}
+        <div class="layout-2">
+            <div>
+                {% for detalle in detalles %}
+                    <article class="item-linea carrito-item">
+                        <div class="item-foto {{ detalle.publicacion.tipo|lower }}">
+                            {% if detalle.publicacion.portada %}
+                                <img src="{{ detalle.publicacion.portada }}" alt="{{ detalle.publicacion.titulo }}">
+                            {% else %}
+                                {{ detalle.publicacion.emoji }}
+                            {% endif %}
+                        </div>
+
+                        <div class="carrito-info">
+                            <strong><a href="{% url 'detalle' detalle.publicacion.pk %}">{{ detalle.publicacion.titulo }}</a></strong>
+                            <div class="ayuda">
+                                {{ detalle.publicacion.vendedor.get_full_name|default:detalle.publicacion.vendedor.username }}
+                                · {{ detalle.publicacion.get_punto_entrega_display }}
+                            </div>
+                            <div class="ayuda">Precio unitario: ${{ detalle.publicacion.precio_final }}</div>
+                        </div>
+
+                        <form class="cantidad-form" method="post" action="{% url 'actualizar_carrito' detalle.pk %}">
+                            {% csrf_token %}
+                            <label class="ayuda" for="cantidad-{{ detalle.pk }}">Cantidad</label>
+                            <input id="cantidad-{{ detalle.pk }}" type="number" name="cantidad" value="{{ detalle.cantidad }}" min="1" {% if detalle.publicacion.stock %}max="{{ detalle.publicacion.stock }}"{% endif %} required>
+                            <button class="boton" type="submit">Actualizar</button>
+                        </form>
+
+                        <div class="carrito-subtotal">
+                            <span class="precio">${{ detalle.subtotal }}</span>
+                            <form method="post" action="{% url 'eliminar_carrito' detalle.pk %}">
+                                {% csrf_token %}
+                                <button class="boton-peligro" type="submit">Eliminar</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <aside class="panel resumen">
+                <h3>Resumen</h3>
+                {% for detalle in detalles %}
+                    <div class="fila-resumen">
+                        <span>{{ detalle.publicacion.titulo }} × {{ detalle.cantidad }}</span>
+                        <span>${{ detalle.subtotal }}</span>
+                    </div>
+                {% endfor %}
+                <p class="nota-precio">Precio final, ya incluye la aportación a UniMarket.</p>
+                <div class="divisor"></div>
+                <div class="fila-resumen">
+                    <strong>Total</strong>
+                    <strong>${{ total }}</strong>
+                </div>
+                <a class="boton-principal ancho" href="{% url 'checkout' %}" style="margin-top:16px;">Continuar al pago</a>
+                {% if not user.is_authenticated %}
+                    <p class="ayuda" style="margin-top:10px;">
+                        Puedes comprar como invitado; solo pediremos tu nombre y correo al pagar.
+                    </p>
+                {% endif %}
+                <p class="ayuda" style="margin-top:10px;">Pago simulado para el proyecto: no se cobra dinero real.</p>
+            </aside>
+        </div>
+    {% else %}
+        <div class="panel vacio">
+            <h3>Tu carrito está vacío</h3>
+            <p>Agrega productos, comida o servicios del campus para empezar.</p>
+            <a class="boton-principal" href="{% url 'productos' %}">Explorar el catálogo</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

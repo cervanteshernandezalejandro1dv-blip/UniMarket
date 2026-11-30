@@ -1,0 +1,74 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Reportes | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'admin_panel:dashboard' %}">Administración</a> / Reportes</p>
+            <h1>Reportes</h1>
+            <p class="subtitulo">Cifras reales calculadas desde la base de datos.</p>
+        </div>
+    </div>
+
+    {% include "principal/admin_panel/_nav.html" %}
+
+    <div class="stats">
+        <article class="stat"><span class="ayuda">Ventas totales</span><strong>${{ ventas_totales|floatformat:2 }}</strong></article>
+        <article class="stat"><span class="ayuda">Comisiones</span><strong>${{ comisiones|floatformat:2 }}</strong></article>
+        <article class="stat"><span class="ayuda">Pedidos</span><strong>{{ total_pedidos }}</strong></article>
+        <article class="stat"><span class="ayuda">Usuarios</span><strong>{{ total_usuarios }}</strong></article>
+    </div>
+
+    <div class="layout-2" style="margin-top:24px;">
+        <section class="panel">
+            <h3>Pedidos por estado</h3>
+            <div class="tabla-wrap" style="box-shadow:none;border:0;">
+                <table>
+                    <thead><tr><th>Estado</th><th>Total</th></tr></thead>
+                    <tbody>
+                        {% for fila in por_estado %}
+                            <tr><td>{{ fila.estado }}</td><td>{{ fila.total }}</td></tr>
+                        {% empty %}
+                            <tr><td colspan="2">Sin pedidos.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <aside class="panel">
+            <h3>Categorías con más publicaciones</h3>
+            {% for categoria in categorias_populares %}
+                <div class="fila-resumen">
+                    <span>{{ categoria.nombre }}</span>
+                    <strong>{{ categoria.total }}</strong>
+                </div>
+            {% empty %}
+                <p class="ayuda">Sin categorías.</p>
+            {% endfor %}
+        </aside>
+    </div>
+
+    <section class="seccion">
+        <h2>Publicaciones más vendidas</h2>
+        <div class="tabla-wrap">
+            <table>
+                <thead><tr><th>Publicación</th><th>Vendedor</th><th>Unidades vendidas</th></tr></thead>
+                <tbody>
+                    {% for p in publicaciones_vendidas %}
+                        <tr>
+                            <td>{{ p.titulo }}</td>
+                            <td>{{ p.vendedor.get_full_name|default:p.vendedor.username }}</td>
+                            <td>{{ p.vendidos }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3">Sin ventas registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

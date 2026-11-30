@@ -1,0 +1,411 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Panel de superadministrador | UniMarket{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="page-head">
+        <div>
+            <p class="migas"><a href="{% url 'home' %}">Inicio</a> / Administración</p>
+            <h1>Panel de superadministrador</h1>
+            <p class="subtitulo">Todo UniMarket en un solo lugar: cuentas, verificaciones, publicaciones, transacciones y mensajes.</p>
+        </div>
+        <a class="boton-principal" href="{% url 'admin_panel:publicacion_nueva' %}">Nueva publicación</a>
+    </div>
+
+    <div class="stats">
+        <article class="stat">
+            <span class="ayuda">Usuarios</span>
+            <strong>{{ total_usuarios }}</strong>
+        </article>
+        <article class="stat">
+            <span class="ayuda">Publicaciones</span>
+            <strong>{{ total_publicaciones }}</strong>
+            <small class="ayuda">{{ publicaciones_activas }} activas</small>
+        </article>
+        <article class="stat">
+            <span class="ayuda">Pedidos</span>
+            <strong>{{ total_pedidos }}</strong>
+            <small class="ayuda">{{ pedidos_pendientes }} pendientes</small>
+        </article>
+        <article class="stat">
+            <span class="ayuda">Verificaciones</span>
+            <strong>{{ verificaciones_pendientes }}</strong>
+            <small class="ayuda">por revisar</small>
+        </article>
+        <article class="stat">
+            <span class="ayuda">Ventas entregadas</span>
+            <strong>${{ ventas_totales|floatformat:2 }}</strong>
+        </article>
+        <article class="stat">
+            <span class="ayuda">Comisiones</span>
+            <strong>${{ comisiones|floatformat:2 }}</strong>
+        </article>
+    </div>
+
+    <div class="admin-tabs" role="tablist">
+        <button class="admin-tab activo" type="button" data-tab="resumen">Resumen</button>
+        <button class="admin-tab" type="button" data-tab="verificaciones">
+            Verificaciones
+            {% if verificaciones_pendientes %}<span class="badge">{{ verificaciones_pendientes }}</span>{% endif %}
+        </button>
+        <button class="admin-tab" type="button" data-tab="usuarios">Usuarios</button>
+        <button class="admin-tab" type="button" data-tab="publicaciones">Publicaciones</button>
+        <button class="admin-tab" type="button" data-tab="pedidos">Pedidos</button>
+        <button class="admin-tab" type="button" data-tab="mensajes">
+            Mensajes
+            {% if mensajes_nuevos %}<span class="badge">{{ mensajes_nuevos }}</span>{% endif %}
+        </button>
+        <button class="admin-tab" type="button" data-tab="reportes">Reportes</button>
+    </div>
+
+    <!-- RESUMEN -->
+    <section class="tab-panel activo" id="tab-resumen">
+        <div class="layout-2">
+            <div class="panel">
+                <div class="seccion-cabeza">
+                    <div>
+                        <h2>Últimas transacciones</h2>
+                        <p class="subtitulo">Pedidos recientes de la plataforma.</p>
+                    </div>
+                    <a href="{% url 'admin_panel:pedidos' %}">Ver todas</a>
+                </div>
+                <div class="tabla-wrap" style="box-shadow:none;">
+                    <table>
+                        <thead>
+                            <tr><th>Pedido</th><th>Comprador</th><th>Total</th><th>Estado</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for pedido in ultimos_pedidos %}
+                                <tr>
+                                    <td><strong>{{ pedido.folio }}</strong></td>
+                                    <td>{{ pedido.nombre_comprador }}</td>
+                                    <td>${{ pedido.total }}</td>
+                                    <td>
+                                        <span class="chip {% if pedido.estado == 'ENTREGADO' %}ok{% elif pedido.estado == 'CANCELADO' %}danger{% else %}warn{% endif %}">
+                                            {{ pedido.get_estado_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4">Sin transacciones.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <aside class="panel">
+                <h3>Solicitudes de vendedor</h3>
+                <p class="ayuda">Cuentas con credencial pendientes de revisión.</p>
+                {% for perfil in solicitudes_vendedor %}
+                    <div class="fila-resumen" style="align-items:flex-start;">
+                        <span>
+                            <strong>{{ perfil.usuario.username }}</strong><br>
+                            <span class="ayuda">{{ perfil.carrera|default:"Sin carrera" }}</span>
+                        </span>
+                        {% if perfil.credencial %}
+                            <a class="boton-suave" href="{{ perfil.credencial.url }}" target="_blank">Ver foto</a>
+                        {% else %}
+                            <span class="chip warn">Sin foto</span>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p class="ayuda">No hay solicitudes pendientes.</p>
+                {% endfor %}
+                <a class="boton-principal ancho" href="{% url 'admin_panel:verificacion' %}" style="margin-top:12px;">Revisar verificaciones</a>
+            </aside>
+        </div>
+
+        <div class="info-grid" style="margin-top:20px;">
+            <a class="info-card" href="{% url 'admin_panel:publicaciones_lista' %}">
+                <h3>Publicaciones</h3>
+                <p>Crear, editar, pausar o revisar productos, comida y servicios.</p>
+            </a>
+            <a class="info-card" href="{% url 'admin_panel:clientes' %}">
+                <h3>Usuarios</h3>
+                <p>Ver compradores, vendedores y su actividad.</p>
+            </a>
+            <a class="info-card" href="{% url 'admin_panel:mensajes' %}">
+                <h3>Mensajes</h3>
+                <p>{{ mensajes_nuevos }} mensaje{{ mensajes_nuevos|pluralize:"s" }} nuevo{{ mensajes_nuevos|pluralize:"s" }} desde contacto.</p>
+            </a>
+            <a class="info-card" href="/admin/">
+                <h3>Django admin</h3>
+                <p>Acceso avanzado a todas las tablas del proyecto.</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- VERIFICACIONES -->
+    <section class="tab-panel" id="tab-verificaciones">
+        <div class="panel">
+            <div class="seccion-cabeza">
+                <div>
+                    <h2>Verificación de cuentas</h2>
+                    <p class="subtitulo">Revisa la credencial y aprueba o rechaza al vendedor.</p>
+                </div>
+            </div>
+
+            <div class="tabla-wrap" style="box-shadow:none;">
+                <table>
+                    <thead>
+                        <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Carrera</th><th>Credencial</th><th>Estado</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for perfil in perfiles %}
+                            <tr>
+                                <td><strong>{{ perfil.usuario.username }}</strong></td>
+                                <td>{{ perfil.correo_institucional|default:perfil.usuario.email|default:"—" }}</td>
+                                <td>{{ perfil.get_rol_display }}</td>
+                                <td>{{ perfil.carrera|default:"—" }}</td>
+                                <td>
+                                    {% if perfil.credencial %}
+                                        <a href="{{ perfil.credencial.url }}" target="_blank">Ver foto</a>
+                                    {% else %}
+                                        Sin foto
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="chip {% if perfil.estado_verificacion == 'APROBADO' %}ok{% elif perfil.estado_verificacion == 'RECHAZADO' %}danger{% else %}warn{% endif %}">
+                                        {{ perfil.get_estado_verificacion_display }}
+                                    </span>
+                                </td>
+                                <td class="acciones-fila">
+                                    {% if perfil.estado_verificacion == 'APROBADO' %}
+                                        <form method="post" action="{% url 'admin_panel:verificar_usuario' perfil.pk %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="accion" value="rechazar">
+                                            <button class="boton-peligro" type="submit">Retirar</button>
+                                        </form>
+                                    {% else %}
+                                        <form method="post" action="{% url 'admin_panel:verificar_usuario' perfil.pk %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="accion" value="aprobar">
+                                            <button class="boton-principal" type="submit">Aprobar</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="7">Sin cuentas registradas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section class="tab-panel" id="tab-usuarios">
+        <div class="panel">
+            <h2>Usuarios del marketplace</h2>
+            <div class="tabla-wrap" style="box-shadow:none;">
+                <table>
+                    <thead>
+                        <tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Verificación</th><th>Compras</th><th>Ventas</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                            <tr>
+                                <td><strong>{{ u.username }}</strong></td>
+                                <td>{{ u.get_full_name|default:"—" }}</td>
+                                <td>{{ u.email|default:"—" }}</td>
+                                <td>{{ u.perfil.get_rol_display }}</td>
+                                <td>
+                                    <span class="chip {% if u.perfil.estado_verificacion == 'APROBADO' %}ok{% elif u.perfil.estado_verificacion == 'RECHAZADO' %}danger{% else %}warn{% endif %}">
+                                        {{ u.perfil.get_estado_verificacion_display }}
+                                    </span>
+                                </td>
+                                <td>{{ u.compras }}</td>
+                                <td>{{ u.ventas }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="7">Sin usuarios.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- PUBLICACIONES -->
+    <section class="tab-panel" id="tab-publicaciones">
+        <div class="panel">
+            <div class="seccion-cabeza">
+                <div>
+                    <h2>Publicaciones</h2>
+                    <p class="subtitulo">Productos, comida y servicios de todos los vendedores.</p>
+                </div>
+                <a class="boton-principal" href="{% url 'admin_panel:publicacion_nueva' %}">Nueva publicación</a>
+            </div>
+
+            <div class="tabla-wrap" style="box-shadow:none;">
+                <table>
+                    <thead>
+                        <tr><th>Publicación</th><th>Tipo</th><th>Vendedor</th><th>Precio final</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for p in publicaciones %}
+                            <tr>
+                                <td><strong>{{ p.emoji }} {{ p.titulo }}</strong></td>
+                                <td>{{ p.get_tipo_display }}</td>
+                                <td>{{ p.vendedor.get_full_name|default:p.vendedor.username }}</td>
+                                <td>${{ p.precio_final }}</td>
+                                <td>{{ p.etiqueta_stock }}</td>
+                                <td>
+                                    {% if p.activa %}<span class="chip ok">Visible</span>{% else %}<span class="chip danger">Pausada</span>{% endif %}
+                                </td>
+                                <td class="acciones-fila">
+                                    <a class="boton" href="{% url 'detalle' p.pk %}">Ver</a>
+                                    <a class="boton" href="{% url 'admin_panel:publicacion_editar' p.pk %}">Editar</a>
+                                    <form method="post" action="{% url 'admin_panel:publicacion_estado' p.pk %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button class="boton-suave" type="submit">{% if p.activa %}Pausar{% else %}Activar{% endif %}</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="7">Sin publicaciones.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- PEDIDOS -->
+    <section class="tab-panel" id="tab-pedidos">
+        <div class="panel">
+            <h2>Pedidos y transacciones</h2>
+            <div class="tabla-wrap" style="box-shadow:none;">
+                <table>
+                    <thead>
+                        <tr><th>Pedido</th><th>Comprador</th><th>Vendedor</th><th>Total</th><th>Estado</th><th>Pago</th><th>Fecha</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for pedido in pedidos %}
+                            <tr>
+                                <td><strong>{{ pedido.folio }}</strong></td>
+                                <td>{{ pedido.nombre_comprador }}</td>
+                                <td>{{ pedido.vendedor.get_full_name|default:pedido.vendedor.username }}</td>
+                                <td>${{ pedido.total }}</td>
+                                <td>
+                                    <span class="chip {% if pedido.estado == 'ENTREGADO' %}ok{% elif pedido.estado == 'CANCELADO' %}danger{% else %}warn{% endif %}">
+                                        {{ pedido.get_estado_display }}
+                                    </span>
+                                </td>
+                                <td>{{ pedido.get_estado_pago_display }}</td>
+                                <td>{{ pedido.fecha|date:"d/m/Y H:i" }}</td>
+                                <td><a class="boton" href="{% url 'seguimiento' pedido.pk %}">Ver</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="8">Sin pedidos.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- MENSAJES -->
+    <section class="tab-panel" id="tab-mensajes">
+        <div class="panel">
+            <div class="seccion-cabeza">
+                <div>
+                    <h2>Mensajes de contacto</h2>
+                    <p class="subtitulo">Mensajes enviados desde el formulario de contacto.</p>
+                </div>
+                <a class="boton-suave" href="{% url 'admin_panel:mensajes' %}">Abrir bandeja</a>
+            </div>
+
+            {% for mensaje in mensajes %}
+                <article class="item-linea">
+                    <div class="item-foto">✉️</div>
+                    <div>
+                        <strong>{{ mensaje.asunto }}</strong>
+                        <div class="ayuda">{{ mensaje.nombre }} · {{ mensaje.correo }} · {{ mensaje.fecha|date:"d/m/Y H:i" }}</div>
+                        <p>{{ mensaje.mensaje }}</p>
+                    </div>
+                    <span class="chip {% if mensaje.leido %}ok{% else %}warn{% endif %}">
+                        {% if mensaje.leido %}Leído{% else %}Nuevo{% endif %}
+                    </span>
+                </article>
+            {% empty %}
+                <p class="ayuda">Sin mensajes de contacto.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- REPORTES -->
+    <section class="tab-panel" id="tab-reportes">
+        <div class="layout-2">
+            <div class="panel">
+                <h2>Pedidos por estado</h2>
+                <div class="tabla-wrap" style="box-shadow:none;">
+                    <table>
+                        <thead><tr><th>Estado</th><th>Total</th></tr></thead>
+                        <tbody>
+                            {% for fila in por_estado %}
+                                <tr><td>{{ fila.estado }}</td><td>{{ fila.total }}</td></tr>
+                            {% empty %}
+                                <tr><td colspan="2">Sin pedidos.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <aside class="panel">
+                <h2>Categorías populares</h2>
+                {% for categoria in categorias_populares %}
+                    <div class="fila-resumen">
+                        <span>{{ categoria.nombre }}</span>
+                        <strong>{{ categoria.total }}</strong>
+                    </div>
+                {% empty %}
+                    <p class="ayuda">Sin categorías.</p>
+                {% endfor %}
+            </aside>
+        </div>
+
+        <div class="panel" style="margin-top:20px;">
+            <h2>Publicaciones más vendidas</h2>
+            <div class="tabla-wrap" style="box-shadow:none;">
+                <table>
+                    <thead><tr><th>Publicación</th><th>Vendedor</th><th>Vendidas</th></tr></thead>
+                    <tbody>
+                        {% for p in publicaciones_vendidas %}
+                            <tr><td>{{ p.titulo }}</td><td>{{ p.vendedor.get_full_name|default:p.vendedor.username }}</td><td>{{ p.vendidos }}</td></tr>
+                        {% empty %}
+                            <tr><td colspan="3">Sin ventas registradas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    const botonesAdmin = document.querySelectorAll(".admin-tab");
+    const panelesAdmin = document.querySelectorAll(".tab-panel");
+
+    function activarTab(nombre) {
+        botonesAdmin.forEach((boton) => {
+            boton.classList.toggle("activo", boton.dataset.tab === nombre);
+        });
+        panelesAdmin.forEach((panel) => {
+            panel.classList.toggle("activo", panel.id === "tab-" + nombre);
+        });
+    }
+
+    botonesAdmin.forEach((boton) => {
+        boton.addEventListener("click", () => activarTab(boton.dataset.tab));
+    });
+
+    if (location.hash.startsWith("#tab-")) {
+        activarTab(location.hash.replace("#tab-", ""));
+    }
+</script>
+{% endblock %}
